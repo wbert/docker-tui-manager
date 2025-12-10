@@ -11,29 +11,24 @@ BOLD='\033[1m'
 DIM='\033[2m'
 NC='\033[0m'
 
-# Box drawing characters
 BOX_TL="╔" BOX_TR="╗" BOX_BL="╚" BOX_BR="╝"
 BOX_H="═" BOX_V="║" BOX_VR="╠" BOX_VL="╣"
 
-# Get terminal dimensions
 get_width() {
   tput cols 3>/dev/null || echo 80
 }
 
-# Draw a box line
 draw_line() {
   local char=$1
   local width=$(get_width)
   printf "%${width}s\n" | tr ' ' "$char"
 }
 
-# Pause with custom message
 pause() {
   echo -e "\n${DIM}[Press Enter to return to menu]${NC}"
   read
 }
 
-# Confirmation prompt
 confirm_action() {
   local message=$1
   echo -e "\n${YELLOW}⚠ ${message}${NC}"
@@ -41,7 +36,6 @@ confirm_action() {
   [ "$confirm" == "yes" ]
 }
 
-# Get Docker stats with error handling
 get_docker_stats() {
   if ! docker info &>/dev/null; then
     echo "ERR"
@@ -58,7 +52,6 @@ get_docker_stats() {
   echo "$running|$containers_stopped|$images|$volumes|$networks"
 }
 
-# --- NEW HEADER LAYOUT ---
 show_header() {
   clear
   local width=$(get_width)
@@ -78,10 +71,8 @@ show_header() {
   printf "${BLUE}${BOX_V}${NC}%*s${BOLD}%s${NC}%*s${BLUE}${BOX_V}${NC}\n" \
     "$pad_left" "" "$title" "$pad_right" ""
 
-  # 3. Draw Divider
   echo -e "${BLUE}${BOX_VR}$(printf '%*s' $((width - 2)) '' | tr ' ' "${BOX_H}")${BOX_VL}${NC}"
 
-  # 4. Draw Stats (2-Row Layout)
   local stats=$(get_docker_stats)
 
   if [ "$stats" == "ERR" ]; then
@@ -92,29 +83,23 @@ show_header() {
   else
     IFS='|' read -r running stopped images volumes networks <<<"$stats"
 
-    # Row A: Container Status
     local row_a="${GREEN}● Active Containers: ${BOLD}${running}${NC}    ${YELLOW}○ Stopped Containers: ${BOLD}${stopped}${NC}"
-    # Strip colors to calculate visual length for centering
     local clean_a="● Active Containers: ${running}    ○ Stopped Containers: ${stopped}"
     local len_a=${#clean_a}
     local pad_a=$(((width - len_a) / 2))
 
-    # Row B: Inventory
     local row_b="${CYAN}◆ Images: ${BOLD}${images}${NC}    ${MAGENTA}▣ Volumes: ${BOLD}${volumes}${NC}    ${BLUE}⬢ Networks: ${BOLD}${networks}${NC}"
     local clean_b="◆ Images: ${images}    ▣ Volumes: ${volumes}    ⬢ Networks: ${networks}"
     local len_b=${#clean_b}
     local pad_b=$(((width - len_b) / 2))
 
-    # Print Row A
     printf "${BLUE}${BOX_V}${NC}%*s%b%*s${BLUE}${BOX_V}${NC}\n" \
       "$((pad_a))" "" "$row_a" "$((width - pad_a - len_a - 2))" ""
 
-    # Print Row B
     printf "${BLUE}${BOX_V}${NC}%*s%b%*s${BLUE}${BOX_V}${NC}\n" \
       "$((pad_b))" "" "$row_b" "$((width - pad_b - len_b - 2))" ""
   fi
 
-  # 5. Draw Bottom Border
   echo -e "${BLUE}${BOX_BL}$(printf '%*s' $((width - 2)) '' | tr ' ' "${BOX_H}")${BOX_BR}${NC}"
   echo ""
 }
@@ -159,7 +144,6 @@ show_menu() {
   read -p "$(echo -e ${BOLD}Select option:${NC}) " choice
 }
 
-# Main loop
 while true; do
   show_menu
 
