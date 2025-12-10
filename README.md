@@ -11,7 +11,6 @@ A lightweight, responsive Terminal User Interface (TUI) for managing Docker reso
 ## ✨ Features
 
 - **📊 Dynamic Dashboard:** Real-time overview of running containers, images, volumes, and networks.
-- **📐 Responsive UI:** Automatically adjusts to your terminal window size.
 - **🔍 Deep Inspection:**
   - View all containers with status and ports.
   - List images sorted by size (find the space hogs).
